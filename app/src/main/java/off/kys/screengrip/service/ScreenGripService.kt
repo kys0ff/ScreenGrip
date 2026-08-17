@@ -18,12 +18,12 @@ import org.koin.android.ext.android.inject
 class ScreenGripService : Service() {
 
     private val overlayManager: OverlayManager by inject()
-    
+
     companion object {
         private const val CHANNEL_ID = "screen_grip_channel"
         private const val NOTIFICATION_ID = 1001
         const val ACTION_STOP = "off.kys.screengrip.ACTION_STOP"
-        
+
         fun start(context: Context, config: ScreenConfig) {
             val intent = Intent(context, ScreenGripService::class.java).apply {
                 putExtra("keepScreenOn", config.keepScreenOn)
@@ -52,14 +52,15 @@ class ScreenGripService : Service() {
         val config = ScreenConfig(
             keepScreenOn = intent?.getBooleanExtra("keepScreenOn", false) ?: false,
             blockTouch = intent?.getBooleanExtra("blockTouch", false) ?: false,
-            brightnessOverrideEnabled = intent?.getBooleanExtra("brightnessOverrideEnabled", false) ?: false,
+            brightnessOverrideEnabled = intent?.getBooleanExtra("brightnessOverrideEnabled", false)
+                ?: false,
             brightnessLevel = intent?.getFloatExtra("brightnessLevel", 0.5f) ?: 0.5f
         )
 
         createNotificationChannel()
         val notification = createNotification()
         startForeground(NOTIFICATION_ID, notification)
-        
+
         overlayManager.showOverlay(config)
 
         return START_STICKY
@@ -82,7 +83,7 @@ class ScreenGripService : Service() {
             action = ACTION_STOP
         }
         val stopPendingIntent = PendingIntent.getService(
-            this, 0, stopIntent, 
+            this, 0, stopIntent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
@@ -95,7 +96,7 @@ class ScreenGripService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.notification_title))
             .setContentText(getString(R.string.notification_content))
-            .setSmallIcon(R.drawable.ic_launcher_foreground) // Fallback icon
+            .setSmallIcon(R.drawable.baseline_bunny_24)
             .setContentIntent(mainPendingIntent)
             .addAction(0, getString(R.string.notification_action_stop), stopPendingIntent)
             .setOngoing(true)

@@ -2,6 +2,7 @@ package off.kys.screengrip.presentation.home
 
 import android.app.StatusBarManager
 import android.content.ComponentName
+import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +54,7 @@ import cafe.adriel.voyager.core.screen.Screen
 import off.kys.screengrip.R
 import off.kys.screengrip.domain.model.ScreenConfig
 import off.kys.screengrip.presentation.dialog.OptionsDialogContent
+import off.kys.screengrip.service.ScreenGripTileService
 import org.koin.androidx.compose.koinViewModel
 
 class HomeScreen : Screen {
@@ -254,18 +256,18 @@ class HomeScreen : Screen {
 
                                     val componentName = ComponentName(
                                         context,
-                                        "off.kys.screengrip.service.ScreenGripTileService"
+                                        ScreenGripTileService::class.java
                                     )
 
                                     sbm.requestAddTileService(
-                                        componentName,
-                                        tileLabel,
-                                        android.graphics.drawable.Icon.createWithResource(
+                                        /* tileServiceComponentName = */ componentName,
+                                        /* tileLabel = */ tileLabel,
+                                        /* icon = */ Icon.createWithResource(
                                             context,
-                                            R.drawable.ic_launcher_foreground
+                                            R.drawable.baseline_bunny_24
                                         ),
-                                        { _ -> },
-                                        { _ -> }
+                                        /* resultExecutor = */ { _ -> },
+                                        /* resultCallback = */ { _ -> }
                                     )
                                 },
                                 modifier = Modifier
