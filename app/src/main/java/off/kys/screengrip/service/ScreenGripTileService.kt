@@ -18,6 +18,12 @@ class ScreenGripTileService : TileService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     override fun onClick() {
+        if (ScreenGripService.isRunning) {
+            ScreenGripService.stop(this)
+            updateTileState(false)
+            return
+        }
+
         serviceScope.launch {
             val config = repository.screenConfigFlow.first()
 
@@ -40,7 +46,7 @@ class ScreenGripTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
-        updateTileState(false)
+        updateTileState(ScreenGripService.isRunning)
     }
 
     private fun updateTileState(active: Boolean) {

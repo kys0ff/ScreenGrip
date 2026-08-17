@@ -5,10 +5,12 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
+import android.service.quicksettings.TileService
 import androidx.core.app.NotificationCompat
 import off.kys.screengrip.MainActivity
 import off.kys.screengrip.R
@@ -23,6 +25,9 @@ class ScreenGripService : Service() {
         private const val CHANNEL_ID = "screen_grip_channel"
         private const val NOTIFICATION_ID = 1001
         const val ACTION_STOP = "off.kys.screengrip.ACTION_STOP"
+
+        var isRunning = false
+            private set
 
         fun start(context: Context, config: ScreenConfig) {
             val intent = Intent(context, ScreenGripService::class.java).apply {
@@ -41,6 +46,12 @@ class ScreenGripService : Service() {
         fun stop(context: Context) {
             context.stopService(Intent(context, ScreenGripService::class.java))
         }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        isRunning = true
+        TileService.requestListeningState(this, ComponentName(this, ScreenGripTileService::class.java))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -105,6 +116,8 @@ class ScreenGripService : Service() {
 
     override fun onDestroy() {
         overlayManager.removeOverlay()
+        isRunning = false
+        TileService.requestListeningState(this, ComponentName(this, ScreenGripTileService::class.java))
         super.onDestroy()
     }
 
