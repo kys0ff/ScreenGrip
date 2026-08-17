@@ -10,9 +10,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -38,13 +38,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -58,6 +56,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -78,8 +77,9 @@ class PermissionsScreen : Screen {
             val navigator = LocalNavigator.currentOrThrow
             val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-            DisposableEffect(Unit) {
-                onDispose { }
+            LifecycleResumeEffect(Unit) {
+                viewModel.refreshPermissions()
+                onPauseOrDispose {}
             }
 
             val permissions = buildList {
@@ -165,117 +165,87 @@ class PermissionsScreen : Screen {
                     )
                 }
             ) { innerPadding ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(horizontal = 16.dp)
+                LazyColumn(
+                    modifier = Modifier.padding(innerPadding),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
 
-                    Spacer(Modifier.height(20.dp))
-
-                    if (uiState.allRequiredGranted) {
-                        SuccessState(
-                            onContinue = {
-                                navigator.replace(HomeScreen())
-                            }
-                        )
-                    } else {
-                        PermissionProgressCard(
-                            grantedCount = grantedCount,
-                            totalCount = totalCount,
-                            progress = progress
-                        )
-
-                        Spacer(Modifier.height(18.dp))
-
-                        LazyColumn(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            item {
-                                Text(
-                                    text = "Required permissions",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(
-                                        horizontal = 4.dp,
-                                        vertical = 2.dp
-                                    )
-                                )
-                            }
-
-                            items(permissions) { permission ->
-                                PermissionRow(
-                                    title = permission.title,
-                                    rationale = permission.rationale,
-                                    granted = permission.granted,
-                                    icon = permission.icon,
-                                    onGrant = permission.onGrant
-                                )
-                            }
-
-                            item {
-                                Spacer(Modifier.height(4.dp))
-                            }
-                        }
-
-                        OutlinedButton(
-                            onClick = {
-                                viewModel.refreshPermissions()
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp),
-                            shape = RoundedCornerShape(16.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = null
+                    item {
+                        if (uiState.allRequiredGranted) {
+                            SuccessState(
+                                onContinue = {
+                                    navigator.replace(HomeScreen())
+                                }
                             )
-
-                            Spacer(Modifier.width(8.dp))
-
-                            Text(
-                                text = "Refresh status",
-                                fontWeight = FontWeight.SemiBold
+                        } else {
+                            PermissionProgressCard(
+                                grantedCount = grantedCount,
+                                totalCount = totalCount,
+                                progress = progress
                             )
                         }
+                    }
 
-                        Spacer(Modifier.height(12.dp))
+                    item { Spacer(Modifier.height(18.dp)) }
+
+                    item {
+                        Text(
+                            text = "Required permissions",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(
+                                horizontal = 4.dp,
+                                vertical = 2.dp
+                            )
+                        )
+                    }
+
+                    items(permissions) { permission ->
+                        PermissionRow(
+                            title = permission.title,
+                            rationale = permission.rationale,
+                            granted = permission.granted,
+                            icon = permission.icon,
+                            onGrant = permission.onGrant
+                        )
+                    }
+
+                    item {
+                        Spacer(Modifier.height(4.dp))
                     }
                 }
             }
         }
     }
+}
 
-    private fun openWriteSettings(context: Context) {
-        val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply {
-            data = "package:${context.packageName}".toUri()
+private fun openWriteSettings(context: Context) {
+    val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply {
+        data = "package:${context.packageName}".toUri()
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+    }
+    context.startActivity(intent)
+}
+
+private fun openOverlaySettings(context: Context) {
+    val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
+        data = "package:${context.packageName}".toUri()
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+    }
+    context.startActivity(intent)
+}
+
+private fun openNotificationSettings(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(
+                Settings.EXTRA_APP_PACKAGE,
+                context.packageName
+            )
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         context.startActivity(intent)
-    }
-
-    private fun openOverlaySettings(context: Context) {
-        val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
-            data = "package:${context.packageName}".toUri()
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        }
-        context.startActivity(intent)
-    }
-
-    private fun openNotificationSettings(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                putExtra(
-                    Settings.EXTRA_APP_PACKAGE,
-                    context.packageName
-                )
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            context.startActivity(intent)
-        }
     }
 }
 
