@@ -1,3 +1,63 @@
 <resources>
     <string name="app_name">ScreenGrip</string>
+
+    <!-- Permissions Screen -->
+    <string name="permissions_title">Required Permissions</string>
+    <string name="permissions_description">To control your screen behavior, ScreenGrip needs the following permissions. Each is required for the app to function properly.</string>
+    <string name="permissions_success_title">All Set!</string>
+    <string name="permissions_success_description">All required permissions have been granted. You can now use ScreenGrip and add its tile to your Quick Settings.</string>
+    <string name="permissions_continue_button">Continue to Home</string>
+
+    <string name="permission_write_settings_title">Modify System Settings</string>
+    <string name="permission_write_settings_rationale">Allows the app to change the system brightness below the normal minimum level.</string>
+    <string name="permission_overlay_title">Display Over Other Apps</string>
+    <string name="permission_overlay_rationale">Required to block touch input and apply the ultra-dimming overlay.</string>
+    <string name="permission_notifications_title">Post Notifications</string>
+    <string name="permission_notifications_rationale">Required to show a persistent control notification while screen protection is active.</string>
+    <string name="permission_foreground_service_title">Foreground Service</string>
+    <string name="permission_foreground_service_rationale">Ensures the screen protection stays active even when you leave the app.</string>
+
+    <string name="permission_status_granted">Granted</string>
+    <string name="permission_status_missing">Grant</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">ScreenGrip</string>
+    <string name="home_permissions_summary">All permissions granted</string>
+    <string name="home_config_card_title">Current Configuration</string>
+    <string name="home_no_config_saved">No configuration saved yet.</string>
+    <string name="home_add_tile_button">Add Quick Settings Tile</string>
+    <string name="home_add_tile_instructions">Swipe down twice from the top of your screen, tap the Edit (pencil) icon, and drag the ScreenGrip tile into your active tiles.</string>
+    <string name="home_configure_button">Configure Now</string>
+
+    <!-- Options Dialog -->
+    <string name="dialog_title">Screen Options</string>
+    <string name="dialog_keep_screen_on_title">Keep screen on</string>
+    <string name="dialog_keep_screen_on_desc">Prevents the screen from turning off automatically.</string>
+    <string name="dialog_block_touch_title">Block touch input</string>
+    <string name="dialog_block_touch_desc">Disable screen touches while active.</string>
+    <string name="dialog_block_touch_warning">You can stop this from the notification or the Quick Settings Tile.</string>
+    <string name="dialog_brightness_title">Override brightness</string>
+    <string name="dialog_brightness_desc">Lower brightness beyond system minimum.</string>
+
+    <string name="brightness_level_off_ish">Off-ish</string>
+    <string name="brightness_level_very_dim">Very dim</string>
+    <string name="brightness_level_dim">Dim</string>
+    <string name="brightness_level_normal">Normal</string>
+    <string name="brightness_level_bright">Bright</string>
+
+    <string name="dialog_persistence_title">Activation Mode</string>
+    <string name="dialog_mode_always">Always use this configuration</string>
+    <string name="dialog_mode_ask">Ask me every time</string>
+
+    <string name="dialog_apply_button">Apply</string>
+    <string name="dialog_cancel_button">Cancel</string>
+
+    <!-- Service & Notification -->
+    <string name="notification_channel_name">Screen Protection</string>
+    <string name="notification_title">ScreenGrip Active</string>
+    <string name="notification_content">Screen protection is running. Tap to stop.</string>
+    <string name="notification_action_stop">Stop</string>
+
+    <!-- Tile -->
+    <string name="tile_label">ScreenGrip</string>
 </resources>
